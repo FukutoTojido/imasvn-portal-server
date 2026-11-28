@@ -66,6 +66,18 @@ const DRM = new Elysia({
 			console.error(e);
 			return status(500, "Internal Server Error");
 		}
-	});
+	})
+    .get("/live/:id", async ({ params: { id }, status }) => {
+		try {
+			const { data } = await axios.get(
+				`${process.env.X_WHAT_THE_FUCK}/live/events/${id}?t=${Date.now()}`,
+			);
+			return data;
+		} catch (e) {
+			console.error(e);
+			return status(500, "Internal Server Error");
+		}
+    });
+});
 
 export default DRM;
