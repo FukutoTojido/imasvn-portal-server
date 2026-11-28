@@ -70,7 +70,7 @@ const DRM = new Elysia({
 	.get("/live/:id", async ({ params: { id }, status }) => {
 		try {
 			const { data } = await axios.get(
-				`${process.env.X_WHAT_THE_FUCK}/live/events/${id}?t=${Date.now()}`,
+				`${process.env.X_WHAT_THE_FUCK}/live/events/${id}?embed=channel&t=${Date.now()}`,
 			);
 			return data;
 		} catch (e) {
