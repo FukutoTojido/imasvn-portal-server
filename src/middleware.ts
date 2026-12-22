@@ -59,6 +59,30 @@ export const privillage = new Elysia()
 		return { userData };
 	});
 
+export const sanctioned = new Elysia()
+	.use(jwtAccess)
+	.derive({ as: "scoped" }, async ({ jwtAccess, cookie: { access_token } }) => {
+		if (!access_token.value) {
+			throw new Error("Unauthorized");
+		}
+
+		const payload = await jwtAccess.verify(access_token.value);
+		if (!payload) {
+			throw new Error("Forbidden");
+		}
+
+		const [userData] = await getConnection().query(
+			"SELECT * FROM sanction_list WHERE id=?",
+			[payload.id],
+		);
+
+		if (true || userData) {
+			throw new Error("FORBIDDEN");
+		}
+
+		return {};
+	});
+
 export const uac = new Elysia()
 	.use(jwtAccess)
 	.derive({ as: "scoped" }, async ({ jwtAccess, cookie: { access_token } }) => {

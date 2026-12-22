@@ -1,8 +1,9 @@
 import Elysia, { t } from "elysia";
 import { getConnection } from "../connection";
+import { sanctioned } from "../middleware";
 
 const forward = new Elysia().group("/forward", (app) =>
-	app.get(
+	app.use(sanctioned).get(
 		"/:id/:resource",
 		async ({ params: { id, resource }, status }) => {
 			try {

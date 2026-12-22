@@ -1,14 +1,14 @@
 import { Elysia } from "elysia";
-import { privillage, token } from "../middleware";
+import { privillage, sanctioned, token } from "../middleware";
 import DRM from "./drm";
 import forward from "./forward";
 import {
-    deleteProxies,
-    getAllProxies,
-    getProxies,
-    getProxiesPreview,
-    patchProxies,
-    postProxies,
+	deleteProxies,
+	getAllProxies,
+	getProxies,
+	getProxiesPreview,
+	patchProxies,
+	postProxies,
 } from "./proxies";
 
 const hls = new Elysia({
@@ -21,7 +21,7 @@ const hls = new Elysia({
 		.use(getAllProxies)
 		.use(getProxies)
 		.use(getProxiesPreview)
-		.group("", (app) => app.use(token).use(DRM))
+		.group("", (app) => app.use(token).use(sanctioned).use(DRM))
 		.group("", (app) =>
 			app.use(privillage).use(postProxies).use(patchProxies).use(deleteProxies),
 		),

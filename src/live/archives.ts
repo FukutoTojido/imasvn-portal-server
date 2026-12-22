@@ -2,7 +2,7 @@ import axios from "axios";
 import Elysia, { t } from "elysia";
 import { DateTime } from "luxon";
 import { getConnection } from "../connection";
-import { privillage, token, uac } from "../middleware";
+import { privillage, sanctioned, token, uac } from "../middleware";
 import { ROLE } from "../types";
 import channels, { insertChannel } from "./channels";
 
@@ -258,70 +258,76 @@ const archives = new Elysia()
 					),
 			)
 			.group("", (app) =>
-				app.use(uac).get(
-					"/:broadcast_id",
-					async ({ params: { broadcast_id: id, slug }, status }) => {
-						try {
-							if (typeof id === "number") {
-								const [entry] = await getConnection().query(
-									"SELECT * FROM `live_archives` WHERE id=?",
-									[id],
-								);
+				app
+					.use(uac)
+					.use(sanctioned)
+					.get(
+						"/:broadcast_id",
+						async ({ params: { broadcast_id: id, slug }, status }) => {
+							try {
+								if (typeof id === "number") {
+									const [entry] = await getConnection().query(
+										"SELECT * FROM `live_archives` WHERE id=?",
+										[id],
+									);
 
-								if (!entry) return status(404, "Not Found");
-								return status(200, entry);
+									if (!entry) return status(404, "Not Found");
+									return status(200, entry);
+								}
+
+								if (typeof id === "string") {
+									const [entry] = await getConnection().query(
+										"SELECT * FROM `live_archives` WHERE broadcast_slug=? AND event_id=? AND archive=TRUE",
+										[id, slug],
+									);
+
+									if (!entry) return status(404, "Not Found");
+									return status(200, entry);
+								}
+							} catch (e) {
+								console.error(e);
+								return status(500, "Cannot get archive");
 							}
-
-							if (typeof id === "string") {
-								const [entry] = await getConnection().query(
-									"SELECT * FROM `live_archives` WHERE broadcast_slug=? AND event_id=? AND archive=TRUE",
-									[id, slug],
-								);
-
-								if (!entry) return status(404, "Not Found");
-								return status(200, entry);
-							}
-						} catch (e) {
-							console.error(e);
-							return status(500, "Cannot get archive");
-						}
-					},
-					{
-						params: t.Object({
-							slug: t.String(),
-							broadcast_id: t.Union([t.Number(), t.String()]),
-						}),
-					},
-				),
+						},
+						{
+							params: t.Object({
+								slug: t.String(),
+								broadcast_id: t.Union([t.Number(), t.String()]),
+							}),
+						},
+					),
 			)
 			.group("", (app) =>
-				app.use(token).get(
-					"/",
-					async ({ status, params: { slug }, userData }) => {
-						try {
-							const entries = await getConnection().query(
-								userData.role === ROLE.ADMIN
-									? "SELECT * FROM live_archives WHERE event_id=?"
-									: "SELECT * FROM live_archives WHERE event_id=? AND public=TRUE",
-								[slug],
-							);
-							return status(200, entries);
-						} catch (e) {
-							console.error(e);
-							return status(500, "Internal Server Error");
-						}
-					},
-					{
-						params: t.Object({
-							slug: t.String(),
-						}),
-					},
-				),
+				app
+					.use(token)
+					.use(sanctioned)
+					.get(
+						"/",
+						async ({ status, params: { slug }, userData }) => {
+							try {
+								const entries = await getConnection().query(
+									userData.role === ROLE.ADMIN
+										? "SELECT * FROM live_archives WHERE event_id=?"
+										: "SELECT * FROM live_archives WHERE event_id=? AND public=TRUE",
+									[slug],
+								);
+								return status(200, entries);
+							} catch (e) {
+								console.error(e);
+								return status(500, "Internal Server Error");
+							}
+						},
+						{
+							params: t.Object({
+								slug: t.String(),
+							}),
+						},
+					),
 			)
 			.use(channels),
 	)
 	.group("/:slug/lives", (app) =>
-		app.get(
+		app.use(sanctioned).get(
 			"/:broadcast_slug",
 			async ({ params: { broadcast_slug: id, slug }, status }) => {
 				try {

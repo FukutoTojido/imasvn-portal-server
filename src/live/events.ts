@@ -2,7 +2,7 @@ import axios from "axios";
 import Elysia, { t } from "elysia";
 import { DateTime } from "luxon";
 import { getConnection } from "../connection";
-import { privillage, token } from "../middleware";
+import { privillage, sanctioned, token } from "../middleware";
 import { ROLE } from "../types";
 import archives, { insertArchive } from "./archives";
 import { insertChannel } from "./channels";
@@ -35,7 +35,7 @@ const insertEvent = async (
 			event_slug: _event,
 			date: _date,
 			thumbnail: _thumb,
-			public: _public
+			public: _public,
 		} = entry ?? {};
 
 		const {
@@ -44,7 +44,7 @@ const insertEvent = async (
 			event_slug = _event ?? null,
 			date = _date ?? null,
 			thumbnail = _thumb ?? null,
-			public: __public = _public ?? false
+			public: __public = _public ?? false,
 		} = props;
 
 		await getConnection().query(
@@ -61,7 +61,7 @@ const insertEvent = async (
 			date,
 			ip_slug,
 			event_slug,
-			public: __public
+			public: __public,
 		};
 	} catch (e) {
 		console.error(e);
@@ -215,7 +215,7 @@ const events = new Elysia().group("/events", (app) =>
 							event_slug: t.Optional(t.String()),
 							thumbnail: t.Optional(t.String()),
 							date: t.Optional(t.Date()),
-							public: t.Optional(t.Boolean())
+							public: t.Optional(t.Boolean()),
 						}),
 					},
 				)
@@ -263,19 +263,22 @@ const events = new Elysia().group("/events", (app) =>
 			},
 		)
 		.group("", (app) =>
-			app.use(token).get("/", async ({ status, userData }) => {
-				try {
-					const entries = await getConnection().query(
-						userData.role === ROLE.ADMIN
-							? "SELECT * FROM live_events ORDER BY date DESC"
-							: "SELECT * FROM live_events WHERE public=TRUE ORDER BY date DESC",
-					);
-					return status(200, entries);
-				} catch (e) {
-					console.error(e);
-					return status(500, "Internal Server Error");
-				}
-			}),
+			app
+				.use(token)
+				.use(sanctioned)
+				.get("/", async ({ status, userData }) => {
+					try {
+						const entries = await getConnection().query(
+							userData.role === ROLE.ADMIN
+								? "SELECT * FROM live_events ORDER BY date DESC"
+								: "SELECT * FROM live_events WHERE public=TRUE ORDER BY date DESC",
+						);
+						return status(200, entries);
+					} catch (e) {
+						console.error(e);
+						return status(500, "Internal Server Error");
+					}
+				}),
 		)
 		.use(archives),
 );

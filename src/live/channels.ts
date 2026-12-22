@@ -1,6 +1,6 @@
 import Elysia, { t } from "elysia";
 import { getConnection } from "../connection";
-import { privillage, token } from "../middleware";
+import { privillage, sanctioned, token } from "../middleware";
 import { ROLE } from "../types";
 
 type LiveChannelDto = {
@@ -175,6 +175,7 @@ const channels = new Elysia().group("/:broadcast_id/channels", (app) =>
 		.group("", (app) =>
 			app
 				.use(token)
+				.use(sanctioned)
 				.get(
 					"/:id",
 					async ({ params: { id }, status, userData }) => {

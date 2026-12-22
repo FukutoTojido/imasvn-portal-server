@@ -1,10 +1,11 @@
 import { Elysia, t } from "elysia";
 import { getConnection } from "../connection";
-import { token } from "../middleware";
+import { sanctioned, token } from "../middleware";
 import { ROLE } from "../types";
 
 const getAllProxies = new Elysia()
 	.use(token)
+	.use(sanctioned)
 	.get("/proxies", async ({ status, userData }) => {
 		try {
 			const entries =
@@ -22,36 +23,40 @@ const getAllProxies = new Elysia()
 		}
 	});
 
-const getProxies = new Elysia().use(token).get(
-	"/proxies/:id",
-	async ({ params: { id }, status, userData }) => {
-		try {
-			const [entry] =
-				userData.role !== ROLE.ADMIN
-					? await getConnection().query(
-							`SELECT id, name, thumbnail, stream_type, m3u8, archive FROM (hls_url) WHERE id=?`,
-							[id],
-						)
-					: await getConnection().query(`SELECT * FROM (hls_url) WHERE id=?`, [
-							id,
-						]);
+const getProxies = new Elysia()
+	.use(token)
+	.use(sanctioned)
+	.get(
+		"/proxies/:id",
+		async ({ params: { id }, status, userData }) => {
+			try {
+				const [entry] =
+					userData.role !== ROLE.ADMIN
+						? await getConnection().query(
+								`SELECT id, name, thumbnail, stream_type, m3u8, archive FROM (hls_url) WHERE id=?`,
+								[id],
+							)
+						: await getConnection().query(
+								`SELECT * FROM (hls_url) WHERE id=?`,
+								[id],
+							);
 
-			if (!entry) {
-				return status(404, "Not Found");
+				if (!entry) {
+					return status(404, "Not Found");
+				}
+
+				return entry;
+			} catch (e) {
+				console.error(e);
+				return status(500, "Internal Server Error");
 			}
-
-			return entry;
-		} catch (e) {
-			console.error(e);
-			return status(500, "Internal Server Error");
-		}
-	},
-	{
-		params: t.Object({
-			id: t.String(),
-		}),
-	},
-);
+		},
+		{
+			params: t.Object({
+				id: t.String(),
+			}),
+		},
+	);
 
 const getProxiesPreview = new Elysia().get(
 	"/proxies/:id/preview",
@@ -150,7 +155,7 @@ const patchProxies = new Elysia().patch(
 			archive,
 			date,
 			forward_url,
-			branch
+			branch,
 		},
 		params: { id },
 		status,
