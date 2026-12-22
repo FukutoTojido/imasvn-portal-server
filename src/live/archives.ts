@@ -258,44 +258,41 @@ const archives = new Elysia()
 					),
 			)
 			.group("", (app) =>
-				app
-					.use(uac)
-					.use(sanctioned)
-					.get(
-						"/:broadcast_id",
-						async ({ params: { broadcast_id: id, slug }, status }) => {
-							try {
-								if (typeof id === "number") {
-									const [entry] = await getConnection().query(
-										"SELECT * FROM `live_archives` WHERE id=?",
-										[id],
-									);
+				app.use(uac).get(
+					"/:broadcast_id",
+					async ({ params: { broadcast_id: id, slug }, status }) => {
+						try {
+							if (typeof id === "number") {
+								const [entry] = await getConnection().query(
+									"SELECT * FROM `live_archives` WHERE id=?",
+									[id],
+								);
 
-									if (!entry) return status(404, "Not Found");
-									return status(200, entry);
-								}
-
-								if (typeof id === "string") {
-									const [entry] = await getConnection().query(
-										"SELECT * FROM `live_archives` WHERE broadcast_slug=? AND event_id=? AND archive=TRUE",
-										[id, slug],
-									);
-
-									if (!entry) return status(404, "Not Found");
-									return status(200, entry);
-								}
-							} catch (e) {
-								console.error(e);
-								return status(500, "Cannot get archive");
+								if (!entry) return status(404, "Not Found");
+								return status(200, entry);
 							}
-						},
-						{
-							params: t.Object({
-								slug: t.String(),
-								broadcast_id: t.Union([t.Number(), t.String()]),
-							}),
-						},
-					),
+
+							if (typeof id === "string") {
+								const [entry] = await getConnection().query(
+									"SELECT * FROM `live_archives` WHERE broadcast_slug=? AND event_id=? AND archive=TRUE",
+									[id, slug],
+								);
+
+								if (!entry) return status(404, "Not Found");
+								return status(200, entry);
+							}
+						} catch (e) {
+							console.error(e);
+							return status(500, "Cannot get archive");
+						}
+					},
+					{
+						params: t.Object({
+							slug: t.String(),
+							broadcast_id: t.Union([t.Number(), t.String()]),
+						}),
+					},
+				),
 			)
 			.group("", (app) =>
 				app
