@@ -76,7 +76,7 @@ export const sanctioned = new Elysia()
 			[payload.id],
 		);
 
-		if (true || userData) {
+		if (userData) {
 			throw new Error("FORBIDDEN");
 		}
 
