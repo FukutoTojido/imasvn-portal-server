@@ -9,6 +9,26 @@ const getCard = new Elysia().get(
 				`SELECT * FROM cards WHERE id=?`,
 				[cid],
 			);
+			if (!card) {
+				return card;
+			}
+
+			const [user] = await getConnection().query(
+				"SELECT * FROM users WHERE pid=?",
+				[card.pid],
+			);
+			if (!user) {
+				return card;
+			}
+
+			const [sanctioned] = await getConnection().query(
+				"SELECT * FROM sanction_list WHERE id=?",
+				[user.id],
+			);
+			if (sanctioned) {
+				return null;
+			}
+
 			return card;
 		} catch (e) {
 			console.error(e);
