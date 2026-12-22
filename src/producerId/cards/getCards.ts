@@ -10,14 +10,22 @@ const getCards = new Elysia().get(
 				[id],
 			);
 
-			const [sanctioned] = await getConnection().query(
-				"SELECT * FROM sanction_list WHERE id=?",
+			const [user] = await getConnection().query(
+				`SELECT * FROM users WHERE pid=?`,
 				[id],
 			);
+			if (!user) {
+				return cards;
+			}
 
+			const [sanctioned] = await getConnection().query(
+				"SELECT * FROM sanction_list WHERE id=?",
+				[user.id],
+			);
 			if (sanctioned) {
 				throw new Error("Forbidden");
 			}
+
 			return cards;
 		} catch (e) {
 			console.error(e);
