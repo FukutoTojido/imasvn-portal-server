@@ -271,7 +271,7 @@ const channels = new Elysia().group("/:broadcast_id/channels", (app) =>
 					async ({ body, status, params: { id } }) => {
 						try {
 							const [entry] = await getConnection().query(
-								`SELECT * FROM (hls_url) WHERE id=?`,
+								"SELECT * FROM `live_channels` WHERE id=?",
 								[id],
 							);
 							if (!entry) {
@@ -306,7 +306,7 @@ const channels = new Elysia().group("/:broadcast_id/channels", (app) =>
 				.get("/:id/fair_cert", async ({ status, params: { id } }) => {
 					try {
 						const [entry] = await getConnection().query(
-							`SELECT * FROM (hls_url) WHERE id=?`,
+							"SELECT * FROM `live_channels` WHERE id=?",
 							[id],
 						);
 						if (!entry) {
