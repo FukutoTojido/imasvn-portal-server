@@ -282,9 +282,10 @@ const channels = new Elysia().group("/:broadcast_id/channels", (app) =>
 							const licenseUrl = process.env.X_LICENSE_FAIR ?? "";
 							const response = await fetch(licenseUrl, {
 								method: "POST",
-								body: body as ArrayBuffer,
+								body: JSON.stringify(body),
 								headers: {
 									"content-type": "application/json",
+									[process.env.X_S_LABEL as string]: process.env.X_S as string,
 								},
 							});
 
