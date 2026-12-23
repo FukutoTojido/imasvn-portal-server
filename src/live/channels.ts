@@ -278,10 +278,14 @@ const channels = new Elysia().group("/:broadcast_id/channels", (app) =>
 								return status(500, "Internal Server Error");
 							}
 
+							const dcd = new TextDecoder();
+							const json = dcd.decode(body as ArrayBuffer);
+							console.log(json);
+
 							const licenseUrl = process.env.X_LICENSE_FAIR ?? "";
 							const response = await fetch(licenseUrl, {
 								method: "POST",
-								body: body as ArrayBuffer,
+								body: json,
 								headers: {
 									"content-type": "application/json",
 								},
