@@ -281,7 +281,7 @@ const channels = new Elysia().group("/:broadcast_id/channels", (app) =>
 							const licenseUrl = process.env.X_LICENSE_FAIR ?? "";
 							const response = await fetch(licenseUrl, {
 								method: "POST",
-								body,
+								body: body as ArrayBuffer,
 								headers: {
 									"content-type": "application/json",
 								},
@@ -300,7 +300,7 @@ const channels = new Elysia().group("/:broadcast_id/channels", (app) =>
 						}
 					},
 					{
-						body: t.Optional(t.String()),
+						body: t.Optional(t.Any()),
 					},
 				)
 				.get("/:id/fair_cert", async ({ status, params: { id } }) => {
