@@ -266,6 +266,68 @@ const channels = new Elysia().group("/:broadcast_id/channels", (app) =>
 						body: t.Optional(t.Any()),
 					},
 				)
+				.post(
+					"/:id/fair",
+					async ({ body, status, params: { id } }) => {
+						try {
+							const [entry] = await getConnection().query(
+								`SELECT * FROM (hls_url) WHERE id=?`,
+								[id],
+							);
+							if (!entry) {
+								return status(500, "Internal Server Error");
+							}
+
+							const licenseUrl = process.env.X_LICENSE_FAIR ?? "";
+							const response = await fetch(licenseUrl, {
+								method: "POST",
+								body: body as FormData,
+								headers: {
+									"content-type": "application/json",
+								},
+							});
+
+							if (!response.ok) {
+								console.log(await response.json());
+								throw new Error("Cannot request license");
+							}
+
+							const res = await response.json();
+							return status(200, res);
+						} catch (e) {
+							console.error(e);
+							return status(500, "Error hehe");
+						}
+					},
+					{
+						body: t.Optional(t.Any()),
+					},
+				)
+				.get("/:id/fair_cert", async ({ status, params: { id } }) => {
+					try {
+						const [entry] = await getConnection().query(
+							`SELECT * FROM (hls_url) WHERE id=?`,
+							[id],
+						);
+						if (!entry) {
+							return status(500, "Internal Server Error");
+						}
+
+						const certUrl = process.env.X_CERT_FAIR ?? "";
+						const response = await fetch(certUrl);
+
+						if (!response.ok) {
+							console.log(await response.json());
+							throw new Error("Cannot request certificate");
+						}
+
+						const res = await response.blob();
+						return status(200, res);
+					} catch (e) {
+						console.error(e);
+						return status(500, "Error hehe");
+					}
+				})
 				.get(
 					"/:id/forward/:resource",
 					async ({ params: { id, resource }, status }) => {
