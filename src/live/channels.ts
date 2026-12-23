@@ -288,7 +288,7 @@ const channels = new Elysia().group("/:broadcast_id/channels", (app) =>
 							});
 
 							if (!response.ok) {
-								console.log(await response.json());
+								console.log(response);
 								throw new Error("Cannot request license");
 							}
 
