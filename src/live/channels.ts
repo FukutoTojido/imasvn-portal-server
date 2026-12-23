@@ -294,7 +294,8 @@ const channels = new Elysia().group("/:broadcast_id/channels", (app) =>
 							}
 
 							const res = await response.json();
-							return status(200, res);
+							const ckc = Buffer.from(res.ckc, "base64");
+							return status(200, ckc);
 						} catch (e) {
 							console.error(e);
 							return status(500, "Error hehe");
