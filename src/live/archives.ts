@@ -295,36 +295,33 @@ const archives = new Elysia()
 				),
 			)
 			.group("", (app) =>
-				app
-					.use(token)
-					.use(sanctioned)
-					.get(
-						"/",
-						async ({ status, params: { slug }, userData }) => {
-							try {
-								const entries = await getConnection().query(
-									userData.role === ROLE.ADMIN
-										? "SELECT * FROM live_archives WHERE event_id=?"
-										: "SELECT * FROM live_archives WHERE event_id=? AND public=TRUE",
-									[slug],
-								);
-								return status(200, entries);
-							} catch (e) {
-								console.error(e);
-								return status(500, "Internal Server Error");
-							}
-						},
-						{
-							params: t.Object({
-								slug: t.String(),
-							}),
-						},
-					),
+				app.use(token).get(
+					"/",
+					async ({ status, params: { slug }, userData }) => {
+						try {
+							const entries = await getConnection().query(
+								userData.role === ROLE.ADMIN
+									? "SELECT * FROM live_archives WHERE event_id=?"
+									: "SELECT * FROM live_archives WHERE event_id=? AND public=TRUE",
+								[slug],
+							);
+							return status(200, entries);
+						} catch (e) {
+							console.error(e);
+							return status(500, "Internal Server Error");
+						}
+					},
+					{
+						params: t.Object({
+							slug: t.String(),
+						}),
+					},
+				),
 			)
 			.use(channels),
 	)
 	.group("/:slug/lives", (app) =>
-		app.use(sanctioned).get(
+		app.get(
 			"/:broadcast_slug",
 			async ({ params: { broadcast_slug: id, slug }, status }) => {
 				try {
