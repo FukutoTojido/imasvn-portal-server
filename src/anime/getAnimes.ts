@@ -2,7 +2,7 @@ import { Elysia } from "elysia";
 import { getConnection } from "../connection";
 import { sanctioned } from "../middleware";
 
-const getAnimes = new Elysia().use(sanctioned).get("/", async ({ status }) => {
+const getAnimes = new Elysia().get("/", async ({ status }) => {
 	try {
 		const anime = await getConnection().query(
 			`SELECT * FROM anime ORDER BY time DESC`,
