@@ -1,6 +1,5 @@
 import { Elysia, t } from "elysia";
 import { getConnection } from "../connection";
-import { sanctioned } from "../middleware";
 
 const getAnime = new Elysia().get(
 	"/:id",

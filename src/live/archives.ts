@@ -2,7 +2,7 @@ import axios from "axios";
 import Elysia, { t } from "elysia";
 import { DateTime } from "luxon";
 import { getConnection } from "../connection";
-import { privillage, sanctioned, token, uac } from "../middleware";
+import { privillage, token, uac } from "../middleware";
 import { ROLE } from "../types";
 import channels, { insertChannel } from "./channels";
 

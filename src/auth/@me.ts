@@ -4,7 +4,7 @@ import { jwtAccess } from "./setup";
 
 const authMe = new Elysia().use(jwtAccess).get(
 	"/@me",
-	async ({ cookie: { access_token, refresh_token }, status, jwtAccess }) => {
+	async ({ cookie: { access_token }, status, jwtAccess }) => {
 		try {
 			if (!access_token.value) {
 				return status(401, "Unauthorized");
@@ -17,20 +17,8 @@ const authMe = new Elysia().use(jwtAccess).get(
 
 			const { id } = payload;
 
-			// const [entry] = await getConnection().query(
-			// 	"SELECT hash FROM hash_token WHERE uid=?",
-			// 	[id],
-			// );
-			// if (
-			// 	// !entry ||
-			// 	// !refresh_token.value 
-			// 	// !(await Bun.password.verify(refresh_token.value, entry.hash))
-			// ) {
-			// 	return status(401, "Unauthorized");
-			// }
-
 			const [user] = await getConnection().query(
-				"SELECT id, username, tag, avatar, banner, joined, role FROM `users` WHERE id=?",
+				"SELECT users.id AS id, white_list.id AS whitelist_id, username, tag, avatar, banner, joined, role FROM `users` LEFT JOIN white_list ON users.id = white_list.id WHERE users.id=?",
 				[id],
 			);
 			if (!user) return status(403, "Forbidden");
@@ -42,6 +30,7 @@ const authMe = new Elysia().use(jwtAccess).get(
 				avatar: user.avatar,
 				banner: user.banner,
 				isJoinedServer: user.joined,
+				isWhitelisted: user.whitelist_id !== null,
 				role: user.role,
 			};
 

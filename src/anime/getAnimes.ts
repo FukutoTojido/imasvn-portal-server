@@ -1,6 +1,5 @@
 import { Elysia } from "elysia";
 import { getConnection } from "../connection";
-import { sanctioned } from "../middleware";
 
 const getAnimes = new Elysia().get("/", async ({ status }) => {
 	try {
